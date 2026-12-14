@@ -29,7 +29,16 @@ jobs:
         run: |
           npm install
           npx cap add android
-          if [ -f icon.png ]; then npx -y @capacitor/assets generate --android || true; fi
+          mkdir -p assets
+          if [ -f icon.png ]; then
+            cp icon.png assets/icon.png
+          elif [ -f icon.jpg ]; then
+            command -v convert >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y imagemagick)
+            convert icon.jpg -resize 1024x1024 assets/icon.png
+          fi
+          if [ -f assets/icon.png ]; then
+            npx -y @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
+          fi
           npx cap sync android
           cd android
           chmod +x gradlew
